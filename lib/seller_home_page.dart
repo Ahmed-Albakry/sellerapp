@@ -22,13 +22,12 @@ class _SellerHomePageState extends State<SellerHomePage> {
   //        └──► مرفوض
 
   static const Map<String, Color> statusColors = {
-    'جديد': Color(0xFF26A69A),
-    'مقبول': Color(0xFF1E88E5),
-    'جاري التحضير': Color(0xFFFF8F00),
-    'جاهز للتسليم': Color(0xFF7B1FA2),
-    'مكتمل': Color(0xFF43A047),
-    'مرفوض': Color(0xFFE53935),
-  };
+  'جديد': Color(0xFF26A69A),
+  'مقبول': Color(0xFF1E88E5),
+  'جاري التحضير': Color(0xFFFF8F00),
+  'تم التسليم': Color(0xFF43A047),
+  'مرفوض': Color(0xFFE53935),
+};
 
   Color _statusColor(String status) =>
       statusColors[status] ?? const Color(0xFF26A69A);
@@ -142,23 +141,20 @@ class _SellerHomePageState extends State<SellerHomePage> {
     });
     _showMessage(_statusMessage(status));
   }
-
-  String _statusMessage(String s) {
-    switch (s) {
-      case 'مقبول':
-        return '✅ تم قبول الطلب';
-      case 'جاري التحضير':
-        return '👨‍🍳 بدأ تحضير الطلب';
-      case 'جاهز للتسليم':
-        return '📦 الطلب جاهز للتسليم';
-      case 'مكتمل':
-        return '🎉 تم تسليم الطلب بنجاح';
-      case 'مرفوض':
-        return '❌ تم رفض الطلب';
-      default:
-        return 'تم تحديث حالة الطلب';
-    }
+String _statusMessage(String s) {
+  switch (s) {
+    case 'مقبول':
+      return '✅ تم قبول الطلب';
+    case 'جاري التحضير':
+      return '👨‍🍳 بدأ تحضير الطلب';
+    case 'تم التسليم':
+      return '🎉 تم تسليم الطلب';
+    case 'مرفوض':
+      return '❌ تم رفض الطلب';
+    default:
+      return 'تم تحديث حالة الطلب';
   }
+}
 
   Future<void> _confirmReject(String orderId) async {
     final confirmed = await showDialog<bool>(
@@ -204,25 +200,27 @@ class _SellerHomePageState extends State<SellerHomePage> {
   // ─── Smart action buttons based on current status ─────────────────────────
 
   Widget _buildActionButtons(String orderId, String status) {
-    // Terminal statuses – no actions
-    if (status == 'مكتمل' || status == 'مرفوض') {
-      return Container(
-        padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 14),
-        decoration: BoxDecoration(
-          color: _statusColor(status).withOpacity(0.1),
-          borderRadius: BorderRadius.circular(8),
+  if (status == 'تم التسليم' || status == 'مرفوض') {
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 14),
+      decoration: BoxDecoration(
+        color: _statusColor(status).withOpacity(0.1),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Text(
+        status == 'تم التسليم' ? '🎉 تم تسليم الطلب' : '❌ تم رفض الطلب',
+        style: TextStyle(
+          color: _statusColor(status),
+          fontWeight: FontWeight.bold,
         ),
-        child: Text(
-          status == 'مكتمل' ? '🎉 تم إتمام الطلب' : '❌ تم رفض الطلب',
-          style: TextStyle(
-              color: _statusColor(status), fontWeight: FontWeight.bold),
-          textAlign: TextAlign.center,
-        ),
-      );
-    }
+        textAlign: TextAlign.center,
+      ),
+    );
+  }
 
-    if (status == 'جديد') {
-      return Row(children: [
+  if (status == 'جديد') {
+    return Row(
+      children: [
         Expanded(
           child: _actionBtn(
             label: 'قبول الطلب',
@@ -240,53 +238,32 @@ class _SellerHomePageState extends State<SellerHomePage> {
             onTap: () => _confirmReject(orderId),
           ),
         ),
-      ]);
-    }
-
-    if (status == 'مقبول') {
-      return Row(children: [
-        Expanded(
-          child: _actionBtn(
-            label: 'بدء التحضير',
-            icon: Icons.restaurant_menu,
-            color: const Color(0xFFFF8F00),
-            onTap: () => updateOrderStatus(orderId, 'جاري التحضير'),
-          ),
-        ),
-        const SizedBox(width: 8),
-        Expanded(
-          child: _actionBtn(
-            label: 'رفض الطلب',
-            icon: Icons.cancel_outlined,
-            color: const Color(0xFFE53935),
-            onTap: () => _confirmReject(orderId),
-          ),
-        ),
-      ]);
-    }
-
-    if (status == 'جاري التحضير') {
-      return _actionBtn(
-        label: 'الطلب جاهز للتسليم',
-        icon: Icons.inventory_2_outlined,
-        color: const Color(0xFF7B1FA2),
-        onTap: () => updateOrderStatus(orderId, 'جاهز للتسليم'),
-        fullWidth: true,
-      );
-    }
-
-    if (status == 'جاهز للتسليم') {
-      return _actionBtn(
-        label: 'تأكيد الاستلام',
-        icon: Icons.done_all,
-        color: const Color(0xFF43A047),
-        onTap: () => updateOrderStatus(orderId, 'مكتمل'),
-        fullWidth: true,
-      );
-    }
-
-    return const SizedBox.shrink();
+      ],
+    );
   }
+
+  if (status == 'مقبول') {
+    return _actionBtn(
+      label: 'بدء التحضير',
+      icon: Icons.restaurant_menu,
+      color: const Color(0xFFFF8F00),
+      onTap: () => updateOrderStatus(orderId, 'جاري التحضير'),
+      fullWidth: true,
+    );
+  }
+
+  if (status == 'جاري التحضير') {
+    return _actionBtn(
+      label: 'تم التسليم',
+      icon: Icons.done_all,
+      color: const Color(0xFF43A047),
+      onTap: () => updateOrderStatus(orderId, 'تم التسليم'),
+      fullWidth: true,
+    );
+  }
+
+  return const SizedBox.shrink();
+}
 
   Widget _actionBtn({
     required String label,
